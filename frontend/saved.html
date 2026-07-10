@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus | Saved</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div class="nx-app-container">
+        <!-- Sidebar Navigation -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content Area -->
+        <main class="nx-main">
+            <!-- Header -->
+            <header class="nx-main-header" style="justify-content:space-between;">
+                <h1>🔖 Saved Collections</h1>
+                <button class="nx-btn nx-btn-primary nx-btn-sm" onclick="createNewCollection()"><i class="ph ph-plus"></i> New Collection</button>
+            </header>
+
+            <!-- Collections Grid -->
+            <div id="saved-collections-container" class="nx-collections-grid">
+                <!-- Dynamic collections -->
+            </div>
+        </main>
+
+        <!-- Right Panel (Trending, Suggestions) -->
+        <div id="right-sidebar-container"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/mock-data.js"></script>
+    <script src="js/components.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/animations.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        function createNewCollection() {
+            const name = prompt("Enter Collection Name:");
+            if (name) {
+                const container = document.getElementById('saved-collections-container');
+                if (container) {
+                    const count = Math.floor(Math.random() * 20) + 1;
+                    const randomId = Math.floor(Math.random() * 100) + 10;
+                    container.innerHTML += `
+                        <div class="nx-collection-card" onclick="app.viewCollection(${randomId})">
+                            <img src="https://picsum.photos/300/300?random=${randomId}" alt="${name}">
+                            <div class="nx-collection-overlay">
+                                <div class="nx-collection-name">
+                                    <span>📁</span>
+                                    ${name}
+                                </div>
+                                <span class="nx-collection-count">${count} items</span>
+                            </div>
+                        </div>
+                    `;
+                    NexusComponents.showToast('Collection created successfully!', 'success');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

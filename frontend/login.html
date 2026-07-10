@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus | Login</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-6);
+            position: relative;
+            z-index: 2;
+        }
+        .auth-card {
+            width: 100%;
+            max-width: 440px;
+            padding: var(--space-8);
+        }
+        .auth-header {
+            text-align: center;
+            margin-bottom: var(--space-8);
+        }
+        .auth-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            font-size: var(--text-2xl);
+            font-weight: 800;
+            font-family: var(--font-display);
+            text-decoration: none;
+            margin-bottom: var(--space-4);
+        }
+        .auth-logo i {
+            color: var(--accent-secondary);
+            font-size: var(--text-3xl);
+        }
+        .auth-title {
+            font-family: var(--font-display);
+            font-size: var(--text-xl);
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .auth-subtitle {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+            margin-top: var(--space-1);
+        }
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-5);
+        }
+        .auth-extra {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: var(--text-xs);
+        }
+        .auth-social {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-3);
+            margin-top: var(--space-6);
+            border-top: 1px solid var(--border-subtle);
+            padding-top: var(--space-6);
+        }
+        .social-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-3);
+            padding: var(--space-3);
+            border: 1px solid var(--border-default);
+            background: var(--surface-2);
+            border-radius: var(--radius-lg);
+            font-weight: 600;
+            font-size: var(--text-sm);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            color: var(--text-primary);
+        }
+        .social-btn:hover {
+            background: var(--surface-3);
+            border-color: var(--border-strong);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Three.js Interactive Background -->
+    <div id="three-canvas-container"></div>
+
+    <div class="auth-container">
+        <div class="auth-card glass-card" data-aos="zoom-in">
+            <div class="auth-header">
+                <a href="landing.html" class="auth-logo">
+                    <i class="ph-fill ph-planet"></i>
+                    <span class="gradient-text">Nexus</span>
+                </a>
+                <h2 class="auth-title">Welcome Back</h2>
+                <p class="auth-subtitle">Enter your credentials to access your space</p>
+            </div>
+
+            <form class="auth-form" onsubmit="handleLogin(event)">
+                <div class="nx-input-group">
+                    <i class="ph ph-user"></i>
+                    <input type="text" class="nx-input" id="username" placeholder="Username or Email" required>
+                </div>
+                
+                <div class="nx-input-group">
+                    <i class="ph ph-lock"></i>
+                    <input type="password" class="nx-input" id="password" placeholder="Password" required>
+                </div>
+
+                <div class="auth-extra">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" style="accent-color: var(--accent-primary);"> Remember Me
+                    </label>
+                    <a href="forgot-password.html" class="nx-link">Forgot Password?</a>
+                </div>
+
+                <button type="submit" class="nx-btn nx-btn-primary w-full" style="padding: var(--space-3);">
+                    Sign In <i class="ph ph-arrow-right"></i>
+                </button>
+            </form>
+
+            <div class="auth-social">
+                <button class="social-btn" onclick="handleSocial('Google')">
+                    <i class="ph ph-google-logo" style="color: #ea4335; font-size: 20px;"></i>
+                    Continue with Google
+                </button>
+                <button class="social-btn" onclick="handleSocial('GitHub')">
+                    <i class="ph ph-github-logo" style="font-size: 20px;"></i>
+                    Continue with GitHub
+                </button>
+            </div>
+
+            <p style="text-align: center; margin-top: var(--space-6); font-size: var(--text-xs); color: var(--text-secondary);">
+                Don't have an account? <a href="register.html" class="nx-link" style="font-weight: 600;">Sign Up</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/three-bg.js"></script>
+    <script src="js/animations.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            ThreeBG.init('three-canvas-container');
+            // If already logged in, redirect directly to feed
+            if (api.isLoggedIn()) {
+                window.location.href = 'index.html';
+            }
+        });
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+
+            if (!username || !password) {
+                alert('Please enter both username and password.');
+                return;
+            }
+
+            try {
+                // Call real Django endpoint
+                const res = await api.login(username, password);
+                
+                // Show 2FA layout overlay simulation
+                NexusAnimations.showOTPPrompt(() => {
+                    window.location.href = 'index.html';
+                });
+            } catch (err) {
+                console.error(err);
+                const errMsg = err.non_field_errors 
+                    ? err.non_field_errors[0] 
+                    : (err.detail || err.error || 'Invalid credentials or connection error.');
+                alert('Login Failed: ' + errMsg);
+            }
+        }
+
+        function handleSocial(platform) {
+            alert(`Redirecting to ${platform} Auth...`);
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

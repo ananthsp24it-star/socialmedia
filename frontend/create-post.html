@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus | Create Post</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .creator-box {
+            padding: var(--space-6);
+            margin: var(--space-6);
+            background: var(--bg-elevated);
+            border-radius: var(--radius-2xl);
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-lg);
+        }
+        .upload-dropzone {
+            width: 100%;
+            padding: var(--space-10) var(--space-6);
+            border: 2px dashed var(--border-default);
+            border-radius: var(--radius-xl);
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            color: var(--text-secondary);
+        }
+        .upload-dropzone:hover {
+            border-color: var(--accent-primary);
+            color: var(--text-primary);
+            background: var(--surface-2);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="nx-app-container">
+        <!-- Sidebar Navigation -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content Area -->
+        <main class="nx-main">
+            <!-- Header -->
+            <header class="nx-main-header">
+                <a href="index.html" class="back-btn"><i class="ph ph-arrow-left"></i></a>
+                <h1>✨ Create New Post</h1>
+            </header>
+
+            <div class="creator-box">
+                <form id="creation-form" onsubmit="submitNewPost(event)" style="display:flex; flex-direction:column; gap:20px;">
+                    <!-- Dropzone -->
+                    <div class="upload-dropzone" onclick="document.getElementById('media-upload').click()">
+                        <i class="ph ph-cloud-arrow-up" style="font-size:48px; display:block; margin-bottom:10px;"></i>
+                        <span style="font-weight:600; display:block;">Click to upload images, video, or documents</span>
+                        <span style="font-size:11px; opacity:0.8;">Max size limit 50MB (automatic compression applied)</span>
+                        <input type="file" id="media-upload" accept="image/*,video/*,application/pdf" style="display:none;" onchange="previewUpload(event)">
+                    </div>
+
+                    <!-- Upload Preview Container -->
+                    <div id="upload-preview-box" style="display:none; position:relative; max-height:250px; border-radius:var(--radius-lg); overflow:hidden; border:1px solid var(--border-subtle);">
+                        <img id="preview-img" style="width:100%; height:100%; object-fit:cover;">
+                        <button type="button" class="nx-btn nx-btn-ghost nx-btn-icon" style="position:absolute; top:10px; right:10px; background:rgba(0,0,0,0.6);" onclick="clearPreview()"><i class="ph ph-x" style="color:white;"></i></button>
+                    </div>
+
+                    <!-- Caption Input -->
+                    <div class="nx-float-group">
+                        <textarea class="nx-input" id="post-caption" rows="3" placeholder=" " required oninput="countChar(this)"></textarea>
+                        <label class="nx-float-label" for="post-caption">Write something beautiful... Include #hashtags or @mentions</label>
+                    </div>
+                    <div style="font-size:11px; color:var(--text-tertiary); text-align:right; margin-top:-15px;" id="char-counter">0 / 2200</div>
+
+                    <!-- Friends & Location Tags -->
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                        <div class="nx-input-group">
+                            <i class="ph ph-users"></i>
+                            <input type="text" class="nx-input" id="mention-friends" placeholder="Tag friends (e.g. sarahchen)">
+                        </div>
+                        <div class="nx-input-group">
+                            <i class="ph ph-map-pin"></i>
+                            <input type="text" class="nx-input" id="tag-location" placeholder="Tag location">
+                        </div>
+                    </div>
+
+                    <!-- Schedule post & Audience selection -->
+                    <div class="nx-settings-row">
+                        <div class="nx-settings-row-info">
+                            <h4>Schedule Post</h4>
+                            <p>Publish this post automatically at a later date/time.</p>
+                        </div>
+                        <label class="nx-toggle">
+                            <input type="checkbox" onchange="toggleScheduleTime(this)">
+                            <span class="nx-toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div id="schedule-time-container" style="display:none;">
+                        <input type="datetime-local" class="nx-input" id="schedule-time">
+                    </div>
+
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; align-items:center;">
+                        <div style="display:flex; flex-direction:column; gap:5px;">
+                            <label style="font-size:var(--text-sm); font-weight:600; color:var(--text-secondary);">Audience</label>
+                            <select class="nx-input" id="audience-select" style="padding: 10px;">
+                                <option value="public">🌐 Public</option>
+                                <option value="friends">👥 Friends Only</option>
+                                <option value="private">🔒 Private</option>
+                            </select>
+                        </div>
+
+                        <div class="nx-settings-row" style="border-bottom:none; margin-top:20px;">
+                            <div class="nx-settings-row-info">
+                                <h4>Enable Comments</h4>
+                            </div>
+                            <label class="nx-toggle">
+                                <input type="checkbox" checked>
+                                <span class="nx-toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="nx-btn nx-btn-primary nx-btn-lg" style="margin-top:10px;">Publish Post</button>
+                </form>
+            </div>
+        </main>
+
+        <!-- Right Panel (Trending, Suggestions) -->
+        <div id="right-sidebar-container"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/mock-data.js"></script>
+    <script src="js/components.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/animations.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        function countChar(textarea) {
+            const counter = document.getElementById('char-counter');
+            counter.textContent = `${textarea.value.length} / 2200`;
+        }
+
+        function previewUpload(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    document.getElementById('preview-img').src = event.target.result;
+                    document.getElementById('upload-preview-box').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function clearPreview() {
+            document.getElementById('media-upload').value = '';
+            document.getElementById('upload-preview-box').style.display = 'none';
+        }
+
+        function toggleScheduleTime(checkbox) {
+            document.getElementById('schedule-time-container').style.display = checkbox.checked ? 'block' : 'none';
+        }
+
+        function submitNewPost(e) {
+            e.preventDefault();
+            const caption = document.getElementById('post-caption').value.trim();
+            const location = document.getElementById('tag-location').value.trim();
+            const imgEl = document.getElementById('preview-img');
+            const hasImg = document.getElementById('upload-preview-box').style.display === 'block';
+
+            if (caption) {
+                // Return to feed
+                alert('Publishing Post... Redirecting to Feed!');
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+</body>
+</html>

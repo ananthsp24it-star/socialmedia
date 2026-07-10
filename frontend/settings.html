@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus | Settings</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div class="nx-app-container no-right">
+        <!-- Sidebar Navigation -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content Area -->
+        <main class="nx-main" style="border-right:none;">
+            <header class="nx-main-header">
+                <h1>⚙️ Settings</h1>
+            </header>
+
+            <div class="nx-settings-layout">
+                <!-- Settings Left Nav -->
+                <div class="nx-settings-nav">
+                    <div class="nx-settings-nav-item active" onclick="switchSettingsSection(this, 'profile-settings')">Edit Profile</div>
+                    <div class="nx-settings-nav-item" onclick="switchSettingsSection(this, 'account-settings')">Account Info</div>
+                    <div class="nx-settings-nav-item" onclick="switchSettingsSection(this, 'privacy-settings')">Privacy & Security</div>
+                    <div class="nx-settings-nav-item" onclick="switchSettingsSection(this, 'theme-settings')">Theme Options</div>
+                    <div class="nx-settings-nav-item" onclick="switchSettingsSection(this, 'help-settings')">Help & Support</div>
+                    <div class="nx-settings-nav-item" onclick="switchSettingsSection(this, 'admin-link')"><a href="admin.html" style="color:inherit; display:block; width:100%;">Admin Dashboard</a></div>
+                    <button class="nx-btn nx-btn-danger nx-btn-sm" style="margin-top:auto;" id="logout-btn">Log Out</button>
+                </div>
+
+                <!-- Settings Right Contents -->
+                <div class="nx-settings-content">
+                    
+                    <!-- Section 1: Edit Profile -->
+                    <div class="nx-settings-section" id="profile-settings">
+                        <h2>Edit Profile</h2>
+                        <form style="display:flex; flex-direction:column; gap:20px;" onsubmit="event.preventDefault(); NexusComponents.showToast('Profile updated!', 'success');">
+                            <div class="nx-float-group">
+                                <input type="text" class="nx-input" id="profile-name" value="Alex Rivera" placeholder=" " required>
+                                <label class="nx-float-label" for="profile-name">Full Name</label>
+                            </div>
+                            <div class="nx-float-group">
+                                <input type="text" class="nx-input" id="profile-bio" value="Full-stack developer & UI enthusiast ✨" placeholder=" ">
+                                <label class="nx-float-label" for="profile-bio">Bio</label>
+                            </div>
+                            <div class="nx-float-group">
+                                <input type="text" class="nx-input" id="profile-web" value="alexrivera.dev" placeholder=" ">
+                                <label class="nx-float-label" for="profile-web">Website</label>
+                            </div>
+                            <div class="nx-float-group">
+                                <input type="text" class="nx-input" id="profile-loc" value="San Francisco, CA" placeholder=" ">
+                                <label class="nx-float-label" for="profile-loc">Location</label>
+                            </div>
+                            <button type="submit" class="nx-btn nx-btn-primary" style="align-self:flex-start;">Save Changes</button>
+                        </form>
+                    </div>
+
+                    <!-- Section 2: Account Settings -->
+                    <div class="nx-settings-section" id="account-settings" style="display:none;">
+                        <h2>Account Info</h2>
+                        <form style="display:flex; flex-direction:column; gap:20px;" onsubmit="event.preventDefault(); NexusComponents.showToast('Password changed!', 'success');">
+                            <div class="nx-float-group">
+                                <input type="email" class="nx-input" id="acc-email" value="alex@nexus.space" placeholder=" " required>
+                                <label class="nx-float-label" for="acc-email">Email Address</label>
+                            </div>
+                            <div class="nx-float-group">
+                                <input type="password" class="nx-input" id="acc-old-pw" placeholder=" " required>
+                                <label class="nx-float-label" for="acc-old-pw">Current Password</label>
+                            </div>
+                            <div class="nx-float-group">
+                                <input type="password" class="nx-input" id="acc-new-pw" placeholder=" " required>
+                                <label class="nx-float-label" for="acc-new-pw">New Password</label>
+                            </div>
+                            <button type="submit" class="nx-btn nx-btn-primary" style="align-self:flex-start;">Update Credentials</button>
+                        </form>
+                        <div style="margin-top: 40px; border-top:1px solid var(--border-subtle); padding-top:20px;">
+                            <button class="nx-btn nx-btn-danger" onclick="confirmDelete()">Deactivate Account</button>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Privacy & Security -->
+                    <div class="nx-settings-section" id="privacy-settings" style="display:none;">
+                        <h2>Privacy & Security</h2>
+                        <div class="nx-settings-row">
+                            <div class="nx-settings-row-info">
+                                <h4>Private Account</h4>
+                                <p>Only followers you approve can see your posts and media.</p>
+                            </div>
+                            <label class="nx-toggle">
+                                <input type="checkbox" onchange="NexusComponents.showToast('Privacy updated', 'success')">
+                                <span class="nx-toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="nx-settings-row">
+                            <div class="nx-settings-row-info">
+                                <h4>Two-Factor Authentication</h4>
+                                <p>Enable 2FA code sent via email at login verification step.</p>
+                            </div>
+                            <label class="nx-toggle">
+                                <input type="checkbox" onchange="NexusComponents.showToast('Two-factor auth status updated', 'success')">
+                                <span class="nx-toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="nx-settings-row">
+                            <div class="nx-settings-row-info">
+                                <h4>Hide Activity Status</h4>
+                                <p>Hide your online status from chats and listings.</p>
+                            </div>
+                            <label class="nx-toggle">
+                                <input type="checkbox" checked onchange="NexusComponents.showToast('Activity status updated', 'success')">
+                                <span class="nx-toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Section 4: Theme Settings -->
+                    <div class="nx-settings-section" id="theme-settings" style="display:none;">
+                        <h2>Theme Options</h2>
+                        <p style="font-size:var(--text-sm); color:var(--text-secondary); margin-bottom:20px;">
+                            Customize the color preferences and appearance layout.
+                        </p>
+                        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:15px;">
+                            <button class="nx-btn nx-btn-secondary" onclick="NexusTheme.setTheme('dark')"><i class="ph ph-moon"></i> Dark Theme</button>
+                            <button class="nx-btn nx-btn-secondary" onclick="NexusTheme.setTheme('light')"><i class="ph ph-sun"></i> Light Theme</button>
+                            <button class="nx-btn nx-btn-secondary" onclick="NexusTheme.setTheme('system')"><i class="ph ph-laptop"></i> System Theme</button>
+                        </div>
+                    </div>
+
+                    <!-- Section 5: Help & Support -->
+                    <div class="nx-settings-section" id="help-settings" style="display:none;">
+                        <h2>Help Center & FAQs</h2>
+                        <p style="font-size:var(--text-sm); color:var(--text-secondary); margin-bottom:20px;">
+                            Browse frequently asked questions or submit a support request.
+                        </p>
+                        
+                        <!-- FAQ Accordion Container -->
+                        <div id="help-faq-container" style="display:flex; flex-direction:column; gap:12px; margin-bottom:30px;">
+                            <!-- Injected dynamically by app.js -->
+                        </div>
+
+                        <!-- Support Ticket Form -->
+                        <div style="border-top: 1px solid var(--border-subtle); padding-top:25px;">
+                            <h3 style="font-family:var(--font-display); font-size:16px; font-weight:700; margin-bottom:15px;">Submit a Support Ticket</h3>
+                            <div style="display:flex; flex-direction:column; gap:15px;">
+                                <div class="nx-float-group">
+                                    <input type="text" class="nx-input" id="ticket-subject" placeholder=" " required>
+                                    <label class="nx-float-label" for="ticket-subject">Subject</label>
+                                </div>
+                                <div class="nx-float-group">
+                                    <textarea class="nx-input" id="ticket-message" placeholder=" " rows="4" style="resize:none; padding-top:12px;"></textarea>
+                                    <label class="nx-float-label" for="ticket-message">Message Details</label>
+                                </div>
+                                <button class="nx-btn nx-btn-primary" style="align-self:flex-start;" onclick="app.submitSupportTicket()">Submit Ticket</button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/mock-data.js"></script>
+    <script src="js/components.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/animations.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        function switchSettingsSection(element, targetId) {
+            if (targetId === 'admin-link') return;
+            
+            document.querySelectorAll('.nx-settings-nav-item').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+
+            document.querySelectorAll('.nx-settings-section').forEach(sec => sec.style.display = 'none');
+            document.getElementById(targetId).style.display = 'block';
+        }
+
+        function confirmDelete() {
+            if (confirm("Are you sure you want to deactivate your Nexus account? All active sessions will be terminated.")) {
+                alert("Account deactivated. Redirecting to landing page.");
+                window.location.href = 'landing.html';
+            }
+        }
+    </script>
+</body>
+</html>

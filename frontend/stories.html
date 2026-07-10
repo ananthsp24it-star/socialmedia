@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus | Stories</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .story-container {
+            width: 100%;
+            max-width: 480px;
+            height: 90vh;
+            background: #111;
+            border-radius: var(--radius-2xl);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-xl);
+        }
+        .story-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .story-header {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 10;
+            background: linear-gradient(rgba(0,0,0,0.6), transparent);
+            color: white;
+        }
+        .story-author {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: white;
+            font-weight: 600;
+        }
+        .story-author img {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-full);
+            border: 2px solid white;
+        }
+        .story-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 20px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            z-index: 10;
+        }
+        .story-input {
+            flex: 1;
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: var(--radius-full);
+            padding: 12px 20px;
+            color: white;
+            outline: none;
+            font-size: var(--text-sm);
+        }
+        .story-input::placeholder {
+            color: rgba(255,255,255,0.7);
+        }
+        .story-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .story-btn:hover {
+            transform: scale(1.1);
+        }
+        .nav-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-full);
+            background: rgba(255,255,255,0.15);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            font-size: var(--text-xl);
+            border: none;
+            transition: all var(--transition-fast);
+        }
+        .nav-arrow:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        .nav-arrow.left { left: 10px; }
+        .nav-arrow.right { right: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="nx-app-container no-right">
+        <!-- Sidebar Navigation -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content Area -->
+        <main class="nx-main" style="border-right:none; display:flex; align-items:center; justify-content:center; background:#000; position:relative;">
+            
+            <!-- Navigation Arrows -->
+            <button class="nav-arrow left" onclick="prevStory()"><i class="ph ph-caret-left"></i></button>
+            
+            <div class="story-container">
+                <!-- Story Top Progress Lines -->
+                <div class="nx-story-progress" id="story-progress-indicators"></div>
+
+                <!-- Story Header -->
+                <div class="story-header">
+                    <a href="#" class="story-author" id="story-user">
+                        <img src="" id="story-user-avatar" alt="">
+                        <div>
+                            <div id="story-user-name">Sarah Chen</div>
+                            <span style="font-size:11px; opacity:0.8;" id="story-time">2h ago</span>
+                        </div>
+                    </a>
+                    <a href="index.html" style="color:white; font-size:24px;"><i class="ph ph-x"></i></a>
+                </div>
+
+                <!-- Main Story View -->
+                <img src="" id="story-main-image" class="story-img" alt="Story content">
+
+                <!-- Reply Footer -->
+                <div class="story-footer">
+                    <input type="text" placeholder="Reply to story..." class="story-input" id="reply-input" onkeydown="if(event.key==='Enter') sendReply()">
+                    <button class="story-btn" onclick="likeStory(this)"><i class="ph ph-heart"></i></button>
+                    <button class="story-btn" onclick="sendReply()"><i class="ph ph-paper-plane-tilt"></i></button>
+                </div>
+            </div>
+
+            <button class="nav-arrow right" onclick="nextStory()"><i class="ph ph-caret-right"></i></button>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/mock-data.js"></script>
+    <script src="js/components.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/animations.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        let currentStoryIndex = 0;
+        let activeStories = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Read active stories from MockData
+            const urlParams = new URLSearchParams(window.location.search);
+            const storyId = parseInt(urlParams.get('id')) || 1;
+            
+            activeStories = MockData.stories;
+            const index = activeStories.findIndex(s => s.id === storyId);
+            currentStoryIndex = index !== -1 ? index : 0;
+            
+            renderStory(currentStoryIndex);
+        });
+
+        function renderStory(index) {
+            const story = activeStories[index];
+            if (!story) return;
+
+            document.getElementById('story-main-image').src = story.image;
+            document.getElementById('story-user-avatar').src = story.avatar;
+            document.getElementById('story-user-name').textContent = story.user;
+            document.getElementById('story-time').textContent = story.timestamp;
+            document.getElementById('story-user').href = `profile.html?handle=${story.handle}`;
+
+            // Create progress bars
+            const progressContainer = document.getElementById('story-progress-indicators');
+            progressContainer.innerHTML = activeStories.map((s, idx) => `
+                <div class="nx-story-progress-bar">
+                    <div class="nx-story-progress-fill ${idx < index ? 'complete' : ''} ${idx === index ? 'active' : ''}"></div>
+                </div>
+            `).join('');
+
+            // Automatically go next in 5s
+            clearTimeout(window.storyTimeout);
+            window.storyTimeout = setTimeout(() => {
+                nextStory();
+            }, 5000);
+        }
+
+        function prevStory() {
+            if (currentStoryIndex > 0) {
+                currentStoryIndex--;
+                renderStory(currentStoryIndex);
+            }
+        }
+
+        function nextStory() {
+            if (currentStoryIndex < activeStories.length - 1) {
+                currentStoryIndex++;
+                renderStory(currentStoryIndex);
+            } else {
+                // Return to feed
+                window.location.href = 'index.html';
+            }
+        }
+
+        function likeStory(btn) {
+            const icon = btn.querySelector('i');
+            if (icon.className.includes('ph-fill')) {
+                icon.className = 'ph ph-heart';
+            } else {
+                icon.className = 'ph-fill ph-heart';
+                icon.style.color = 'var(--like-color)';
+                NexusComponents.showToast('Story liked!', 'success');
+            }
+        }
+
+        function sendReply() {
+            const input = document.getElementById('reply-input');
+            if (input.value.trim()) {
+                input.value = '';
+                NexusComponents.showToast('Reply sent successfully!', 'success');
+            }
+        }
+    </script>
+</body>
+</html>

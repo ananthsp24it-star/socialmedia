@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus | Register</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-6);
+            position: relative;
+            z-index: 2;
+        }
+        .auth-card {
+            width: 100%;
+            max-width: 500px;
+            padding: var(--space-8);
+        }
+        .auth-header {
+            text-align: center;
+            margin-bottom: var(--space-6);
+        }
+        .auth-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            font-size: var(--text-2xl);
+            font-weight: 800;
+            font-family: var(--font-display);
+            text-decoration: none;
+            margin-bottom: var(--space-2);
+        }
+        .auth-logo i {
+            color: var(--accent-secondary);
+            font-size: var(--text-3xl);
+        }
+        .auth-title {
+            font-family: var(--font-display);
+            font-size: var(--text-xl);
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .step-progress {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-8);
+            position: relative;
+        }
+        .step-progress-line {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--surface-3);
+            z-index: 1;
+            transform: translateY(-50%);
+        }
+        .step-progress-line-fill {
+            height: 100%;
+            background: var(--gradient-primary);
+            width: 0%;
+            transition: width var(--transition-base);
+        }
+        .step-dot {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-full);
+            background: var(--bg-elevated);
+            border: 2px solid var(--border-default);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: var(--text-sm);
+            z-index: 2;
+            transition: all var(--transition-base);
+            color: var(--text-secondary);
+        }
+        .step-dot.active {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+            box-shadow: var(--shadow-glow-primary);
+        }
+        .step-dot.completed {
+            background: var(--gradient-primary);
+            border-color: transparent;
+            color: white;
+        }
+        .auth-step {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        .auth-step.active {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-4);
+        }
+        .avatar-upload-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--space-3);
+            margin-bottom: var(--space-4);
+        }
+        .avatar-preview-wrap {
+            width: 110px;
+            height: 110px;
+            border-radius: var(--radius-full);
+            border: 3px solid var(--border-accent);
+            padding: 3px;
+            background: var(--gradient-story-ring);
+            position: relative;
+        }
+        .avatar-preview {
+            width: 100%;
+            height: 100%;
+            border-radius: var(--radius-full);
+            object-fit: cover;
+            border: 3px solid var(--bg-primary);
+        }
+        .avatar-upload-btn {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-full);
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            border: 2px solid var(--bg-primary);
+            cursor: pointer;
+            font-size: var(--text-sm);
+        }
+        .validation-hint {
+            font-size: var(--text-xs);
+            color: var(--text-tertiary);
+            margin-top: -8px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Three.js Interactive Background -->
+    <div id="three-canvas-container"></div>
+
+    <div class="auth-container">
+        <div class="auth-card glass-card" data-aos="zoom-in">
+            <div class="auth-header">
+                <a href="landing.html" class="auth-logo">
+                    <i class="ph-fill ph-planet"></i>
+                    <span class="gradient-text">Nexus</span>
+                </a>
+                <h2 class="auth-title">Create Account</h2>
+            </div>
+
+            <!-- Progress Indicator -->
+            <div class="step-progress">
+                <div class="step-progress-line">
+                    <div class="step-progress-line-fill" id="progress-line"></div>
+                </div>
+                <div class="step-dot active" id="dot-1">1</div>
+                <div class="step-dot" id="dot-2">2</div>
+                <div class="step-dot" id="dot-3">3</div>
+            </div>
+
+            <form id="register-form" onsubmit="handleRegister(event)">
+                <!-- Step 1: Personal Details -->
+                <div class="auth-step active" id="step-content-1">
+                    <div class="nx-input-group">
+                        <i class="ph ph-user"></i>
+                        <input type="text" class="nx-input" id="fullname" placeholder="Full Name" required>
+                    </div>
+                    <div class="nx-input-group">
+                        <i class="ph ph-identification-card"></i>
+                        <input type="text" class="nx-input" id="username" placeholder="Username" required oninput="checkUsernameAvailability()">
+                    </div>
+                    <div class="validation-hint" id="username-hint">Username must be unique and alphanumeric</div>
+                    <div class="nx-input-group">
+                        <i class="ph ph-envelope"></i>
+                        <input type="email" class="nx-input" id="email" placeholder="Email Address" required>
+                    </div>
+                    <div class="nx-input-group">
+                        <i class="ph ph-phone"></i>
+                        <input type="tel" class="nx-input" id="mobile" placeholder="Mobile Number" required>
+                    </div>
+                    <button type="button" class="nx-btn nx-btn-primary w-full" style="margin-top: 10px;" onclick="goToStep(2)">
+                        Next Step <i class="ph ph-arrow-right"></i>
+                    </button>
+                </div>
+
+                <!-- Step 2: Credentials & Demographics -->
+                <div class="auth-step" id="step-content-2">
+                    <div class="nx-input-group">
+                        <i class="ph ph-lock"></i>
+                        <input type="password" class="nx-input" id="password" placeholder="Password" required oninput="validatePasswordStrength()">
+                    </div>
+                    <div class="validation-hint" id="password-hint">Password strength: Weak</div>
+                    <div class="nx-input-group">
+                        <i class="ph ph-lock-key"></i>
+                        <input type="password" class="nx-input" id="confirm-password" placeholder="Confirm Password" required>
+                    </div>
+                    <div class="nx-input-group">
+                        <i class="ph ph-calendar"></i>
+                        <input type="date" class="nx-input" id="dob" required>
+                    </div>
+                    <div class="nx-input-group" style="display: flex; gap: 20px; align-items: center; padding: 10px;">
+                        <span style="color: var(--text-secondary); font-size: var(--text-sm);"><i class="ph ph-gender-intersex" style="font-size: 20px; vertical-align: middle; margin-right: 8px;"></i>Gender:</span>
+                        <label style="cursor: pointer;"><input type="radio" name="gender" value="male" checked> Male</label>
+                        <label style="cursor: pointer;"><input type="radio" name="gender" value="female"> Female</label>
+                        <label style="cursor: pointer;"><input type="radio" name="gender" value="other"> Other</label>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" class="nx-btn nx-btn-secondary w-full" onclick="goToStep(1)">Back</button>
+                        <button type="button" class="nx-btn nx-btn-primary w-full" onclick="goToStep(3)">Next</button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Avatar & T&C -->
+                <div class="auth-step" id="step-content-3">
+                    <div class="avatar-upload-box">
+                        <div class="avatar-preview-wrap">
+                            <img src="https://i.pravatar.cc/150?u=anonymous" id="avatar-img" class="avatar-preview" alt="Avatar">
+                            <label class="avatar-upload-btn" for="avatar-input">
+                                <i class="ph ph-camera"></i>
+                            </label>
+                        </div>
+                        <input type="file" id="avatar-input" accept="image/*" style="display: none;" onchange="previewAvatar(event)">
+                        <span style="font-size: var(--text-xs); color: var(--text-secondary);">Select Profile Picture (Optional)</span>
+                    </div>
+
+                    <label style="display: flex; gap: 10px; font-size: var(--text-xs); color: var(--text-secondary); cursor: pointer; padding: 10px 0;">
+                        <input type="checkbox" id="terms" required style="accent-color: var(--accent-primary);">
+                        <span>I accept the <a href="#" class="nx-link">Terms & Conditions</a> and <a href="#" class="nx-link">Privacy Policy</a>.</span>
+                    </label>
+
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" class="nx-btn nx-btn-secondary w-full" onclick="goToStep(2)">Back</button>
+                        <button type="submit" class="nx-btn nx-btn-primary w-full">Finalize & Sign Up</button>
+                    </div>
+                </div>
+            </form>
+
+            <p style="text-align: center; margin-top: var(--space-6); font-size: var(--text-xs); color: var(--text-secondary);">
+                Already have an account? <a href="login.html" class="nx-link" style="font-weight: 600;">Sign In</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/three-bg.js"></script>
+    <script src="js/animations.js"></script>
+    <script>
+        let currentStep = 1;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            ThreeBG.init('three-canvas-container');
+            if (api.isLoggedIn()) {
+                window.location.href = 'index.html';
+            }
+        });
+
+        function goToStep(step) {
+            // Validation simple checking
+            if (step > currentStep) {
+                if (currentStep === 1) {
+                    const fn = document.getElementById('fullname').value.trim();
+                    const un = document.getElementById('username').value.trim();
+                    const em = document.getElementById('email').value.trim();
+                    const mb = document.getElementById('mobile').value.trim();
+                    if (!fn || !un || !em || !mb) {
+                        alert('Please fill out all fields in Step 1.');
+                        return;
+                    }
+                } else if (currentStep === 2) {
+                    const pw = document.getElementById('password').value;
+                    const cpw = document.getElementById('confirm-password').value;
+                    const dob = document.getElementById('dob').value;
+                    if (!pw || !cpw || !dob) {
+                        alert('Please fill out all fields in Step 2.');
+                        return;
+                    }
+                    if (pw !== cpw) {
+                        alert('Passwords do not match.');
+                        return;
+                    }
+                }
+            }
+
+            // Hide current active step content
+            document.getElementById(`step-content-${currentStep}`).classList.remove('active');
+            
+            // Show target step content
+            document.getElementById(`step-content-${step}`).classList.add('active');
+            
+            // Update dots
+            updateProgress(step);
+            currentStep = step;
+        }
+
+        function updateProgress(step) {
+            // Update dots styles
+            for (let i = 1; i <= 3; i++) {
+                const dot = document.getElementById(`dot-${i}`);
+                if (i < step) {
+                    dot.className = 'step-dot completed';
+                    dot.innerHTML = '<i class="ph ph-check" style="font-size:14px;color:white;"></i>';
+                } else if (i === step) {
+                    dot.className = 'step-dot active';
+                    dot.innerHTML = i;
+                } else {
+                    dot.className = 'step-dot';
+                    dot.innerHTML = i;
+                }
+            }
+            
+            // Progress Line fill
+            const fillWidth = ((step - 1) / 2) * 100;
+            document.getElementById('progress-line').style.width = `${fillWidth}%`;
+        }
+
+        async function checkUsernameAvailability() {
+            const un = document.getElementById('username').value.trim();
+            const hint = document.getElementById('username-hint');
+            if (un.length < 3) {
+                hint.textContent = 'Username too short';
+                hint.style.color = 'var(--status-warning)';
+                return;
+            }
+            try {
+                const res = await api.checkUsername(un);
+                if (res.available) {
+                    hint.textContent = 'Username is available!';
+                    hint.style.color = 'var(--status-success)';
+                } else {
+                    hint.textContent = 'Username is already taken';
+                    hint.style.color = 'var(--status-error)';
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function validatePasswordStrength() {
+            const pw = document.getElementById('password').value;
+            const hint = document.getElementById('password-hint');
+            if (pw.length < 6) {
+                hint.textContent = 'Strength: Weak (Too short)';
+                hint.style.color = 'var(--status-error)';
+            } else if (pw.match(/[A-Z]/) && pw.match(/[0-9]/) && pw.match(/[^a-zA-Z0-9]/)) {
+                hint.textContent = 'Strength: Very Strong!';
+                hint.style.color = 'var(--status-success)';
+            } else {
+                hint.textContent = 'Strength: Medium';
+                hint.style.color = 'var(--status-warning)';
+            }
+        }
+
+        function previewAvatar(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    document.getElementById('avatar-img').src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            // Validate check terms
+            if (!document.getElementById('terms').checked) {
+                alert('You must accept terms & conditions.');
+                return;
+            }
+
+            const fullname = document.getElementById('fullname').value.trim();
+            const username = document.getElementById('username').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const mobile = document.getElementById('mobile').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+            const dob = document.getElementById('dob').value;
+            
+            const genderEl = document.querySelector('input[name="gender"]:checked');
+            const gender = genderEl ? genderEl.value : 'other';
+
+            const regData = {
+                name: fullname,
+                handle: username,
+                email: email,
+                mobile: mobile,
+                password: password,
+                confirm_password: confirmPassword,
+                dob: dob,
+                gender: gender
+            };
+
+            try {
+                const res = await api.register(regData);
+                // Trigger verification OTP popup
+                NexusAnimations.showOTPPrompt(() => {
+                    window.location.href = 'index.html';
+                });
+            } catch (err) {
+                console.error(err);
+                let message = 'Registration failed. Please check validation rules.';
+                if (typeof err === 'object') {
+                    const keys = Object.keys(err);
+                    if (keys.length > 0) {
+                        message = `${keys[0]}: ${err[keys[0]]}`;
+                    }
+                }
+                alert(message);
+            }
+        }
+    </script>
+</body>
+</html>

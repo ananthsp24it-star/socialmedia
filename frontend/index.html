@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus | Feed</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div class="nx-app-container">
+        <!-- Sidebar Navigation -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Feed Area -->
+        <main class="nx-main">
+            <!-- Feed Header -->
+            <header class="nx-main-header">
+                <h1>🏠 Home</h1>
+            </header>
+
+            <!-- Stories Bar -->
+            <div id="stories-container"></div>
+
+            <!-- Create Post Box -->
+            <div class="nx-create-post">
+                <img src="https://i.pravatar.cc/150?u=alex" alt="Profile" class="nx-avatar nx-avatar-md">
+                <div class="nx-post-input-wrap">
+                    <textarea class="nx-post-textarea" id="post-input" rows="2" placeholder="What's happening in your universe?"></textarea>
+                    <div class="nx-post-toolbar">
+                        <div class="nx-post-toolbar-icons">
+                            <button class="nx-tooltip" data-tooltip="Image" onclick="document.getElementById('post-file-input').click()"><i class="ph ph-image"></i></button>
+                            <button class="nx-tooltip" data-tooltip="Video" onclick="document.getElementById('post-file-input').click()"><i class="ph ph-video-camera"></i></button>
+                            <button class="nx-tooltip" data-tooltip="GIF" onclick="NexusComponents.showToast('GIF selected!', 'info')"><i class="ph ph-gif"></i></button>
+                            <button class="nx-tooltip" data-tooltip="Poll" onclick="createPollPrompt()"><i class="ph ph-chart-bar"></i></button>
+                            <button class="nx-tooltip" data-tooltip="Emoji" onclick="NexusComponents.showToast('Emoji picker opened!', 'info')"><i class="ph ph-smiley"></i></button>
+                        </div>
+                        <input type="file" id="post-file-input" style="display:none;" onchange="handlePostFile(event)">
+                        <button class="nx-btn nx-btn-primary nx-btn-sm" id="post-btn">Post</button>
+                    </div>
+                    <div id="post-preview-container" style="display:none; margin-top:10px; position:relative;">
+                        <img id="post-preview-img" style="max-height:200px; border-radius:var(--radius-lg); object-fit:cover;">
+                        <button class="nx-btn nx-btn-ghost nx-btn-icon" style="position:absolute; top:10px; right:10px; background:rgba(0,0,0,0.6);" onclick="cancelPostFile()"><i class="ph ph-x" style="color:white;"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Posts Feed Container -->
+            <div id="feed-container">
+                <!-- Posts injected via JS -->
+            </div>
+        </main>
+
+        <!-- Right Panel (Trending, Suggestions) -->
+        <div id="right-sidebar-container"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/mock-data.js"></script>
+    <script src="js/components.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/animations.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        let selectedPostFile = null;
+
+        function handlePostFile(e) {
+            const file = e.target.files[0];
+            if (file) {
+                selectedPostFile = file;
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    document.getElementById('post-preview-img').src = event.target.result;
+                    document.getElementById('post-preview-container').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function cancelPostFile() {
+            selectedPostFile = null;
+            document.getElementById('post-file-input').value = '';
+            document.getElementById('post-preview-container').style.display = 'none';
+        }
+
+        function createPollPrompt() {
+            const opt1 = prompt("Enter first option:");
+            const opt2 = prompt("Enter second option:");
+            if (opt1 && opt2) {
+                // Simulating creating a poll in UI
+                const container = document.getElementById('feed-container');
+                if (container) {
+                    const pollPost = NexusComponents.createMockPost({
+                        userId: app.currentUser.id,
+                        content: "Cast your vote below! 📊👇",
+                        poll: {
+                            options: [
+                                { text: opt1, percent: 50 },
+                                { text: opt2, percent: 50 }
+                            ],
+                            totalVotes: 0,
+                            timeLeft: '2d left'
+                        }
+                    });
+                    const temp = document.createElement('div');
+                    temp.innerHTML = pollPost;
+                    container.insertBefore(temp.firstElementChild, container.firstChild);
+                    NexusComponents.showToast('Poll created!', 'success');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

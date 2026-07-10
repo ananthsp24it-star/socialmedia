@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus | Search</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .search-page-box {
+            padding: var(--space-6);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-3) var(--space-6);
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            transition: background var(--transition-fast);
+        }
+        .history-item:hover {
+            background: var(--surface-2);
+        }
+        .history-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: var(--text-sm);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="nx-app-container">
+        <!-- Sidebar Navigation -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content Area -->
+        <main class="nx-main">
+            <!-- Search Header Box -->
+            <div class="search-page-box">
+                <div class="nx-search-box">
+                    <i class="ph ph-magnifying-glass"></i>
+                    <input type="text" placeholder="Search for users, hashtags, posts..." class="nx-search-input" id="search-query-input" oninput="runLiveSearch()">
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="nx-tabs" style="padding:0 10px;">
+                <button class="nx-tab active" onclick="switchSearchTab(this, 'all')">Top Results</button>
+                <button class="nx-tab" onclick="switchSearchTab(this, 'users')">Accounts</button>
+                <button class="nx-tab" onclick="switchSearchTab(this, 'hashtags')">Hashtags</button>
+            </div>
+
+            <!-- Recent searches / Suggestions / Results list -->
+            <div style="padding: 20px;" id="search-results-section">
+                <!-- Recent Searches -->
+                <div id="recent-searches">
+                    <h3 class="nx-widget-title" style="margin-bottom:15px; font-size:15px;">Recent Searches</h3>
+                    <div style="display:flex; flex-direction:column; gap:5px;" id="recent-list">
+                        <div class="history-item" onclick="setQuery('#TechInnovation')">
+                            <div class="history-label"><i class="ph ph-clock"></i> #TechInnovation</div>
+                            <button class="nx-btn nx-btn-ghost nx-btn-icon" style="width:24px; height:24px;" onclick="event.stopPropagation(); this.parentElement.remove()"><i class="ph ph-x"></i></button>
+                        </div>
+                        <div class="history-item" onclick="setQuery('Sarah Chen')">
+                            <div class="history-label"><i class="ph ph-clock"></i> Sarah Chen</div>
+                            <button class="nx-btn nx-btn-ghost nx-btn-icon" style="width:24px; height:24px;" onclick="event.stopPropagation(); this.parentElement.remove()"><i class="ph ph-x"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Match Results Container -->
+                <div id="live-results-list" style="display:none; flex-direction:column; gap:15px;"></div>
+            </div>
+        </main>
+
+        <!-- Right Panel (Trending, Suggestions) -->
+        <div id="right-sidebar-container"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/mock-data.js"></script>
+    <script src="js/components.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/animations.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const query = urlParams.get('q');
+            if (query) {
+                document.getElementById('search-query-input').value = query;
+                runLiveSearch();
+            }
+        });
+
+        function setQuery(q) {
+            document.getElementById('search-query-input').value = q;
+            runLiveSearch();
+        }
+
+        function switchSearchTab(tabEl, filterType) {
+            document.querySelectorAll('.nx-tab').forEach(t => t.classList.remove('active'));
+            tabEl.classList.add('active');
+            runLiveSearch();
+        }
+
+        function runLiveSearch() {
+            const query = document.getElementById('search-query-input').value.toLowerCase().trim();
+            const recentSection = document.getElementById('recent-searches');
+            const resultsSection = document.getElementById('live-results-list');
+            
+            if (!query) {
+                recentSection.style.display = 'block';
+                resultsSection.style.display = 'none';
+                return;
+            }
+
+            recentSection.style.display = 'none';
+            resultsSection.style.display = 'flex';
+
+            // Find user matches & hashtags
+            const users = MockData.users.filter(u => u.name.toLowerCase().includes(query) || u.handle.toLowerCase().includes(query));
+            const hashtags = MockData.trendingHashtags.filter(h => h.tag.toLowerCase().includes(query));
+
+            const activeTab = document.querySelector('.nx-tab.active').textContent;
+            
+            resultsSection.innerHTML = '';
+
+            let hasResults = false;
+
+            if (activeTab === 'Top Results' || activeTab === 'Accounts') {
+                users.forEach(u => {
+                    hasResults = true;
+                    resultsSection.innerHTML += `
+                        <div style="display:flex; align-items:center; justify-content:space-between; padding:10px; border-radius:var(--radius-lg); background:var(--surface-2);">
+                            <div style="display:flex; align-items:center; gap:12px;">
+                                <img src="${u.avatar}" class="nx-avatar nx-avatar-md">
+                                <div>
+                                    <a href="profile.html?handle=${u.handle}" style="font-weight:600; display:block;">${u.name}</a>
+                                    <span style="font-size:12px; color:var(--text-tertiary);">@${u.handle}</span>
+                                </div>
+                            </div>
+                            <a href="profile.html?handle=${u.handle}" class="nx-btn nx-btn-secondary nx-btn-sm">View Profile</a>
+                        </div>
+                    `;
+                });
+            }
+
+            if (activeTab === 'Top Results' || activeTab === 'Hashtags') {
+                hashtags.forEach(h => {
+                    hasResults = true;
+                    resultsSection.innerHTML += `
+                        <div style="display:flex; align-items:center; justify-content:space-between; padding:12px var(--space-4); border-radius:var(--radius-lg); background:var(--surface-2); cursor:pointer;" onclick="setQuery('${h.tag}')">
+                            <div style="display:flex; align-items:center; gap:12px;">
+                                <i class="ph ph-hash" style="font-size:24px; color:var(--accent-secondary);"></i>
+                                <div>
+                                    <span style="font-weight:600;">${h.tag}</span>
+                                    <span style="font-size:11px; color:var(--text-tertiary); display:block;">${h.posts} posts</span>
+                                </div>
+                            </div>
+                            <i class="ph ph-caret-right" style="color:var(--text-tertiary);"></i>
+                        </div>
+                    `;
+                });
+            }
+
+            if (!hasResults) {
+                resultsSection.innerHTML = `
+                    <div style="padding:60px 24px; text-align:center; color:var(--text-secondary);">
+                        <i class="ph ph-magnifying-glass-minus" style="font-size:48px; display:block; margin-bottom:12px; opacity:0.3;"></i>
+                        No results found for "${query}"
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus | Notifications</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div class="nx-app-container">
+        <!-- Sidebar Navigation -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content Area -->
+        <main class="nx-main">
+            <!-- Header -->
+            <header class="nx-main-header" style="justify-content:space-between;">
+                <h1>🔔 Notifications</h1>
+                <button class="nx-btn nx-btn-secondary nx-btn-sm" onclick="markAllNotificationsAsRead()">Mark all as read</button>
+            </header>
+
+            <!-- Notifications Tabs -->
+            <div class="nx-tabs" style="padding: 0 10px;">
+                <button class="nx-tab active" onclick="switchNotificationTab(this, 'all')">All Activity</button>
+                <button class="nx-tab" onclick="switchNotificationTab(this, 'unread')">Unread</button>
+                <button class="nx-tab" onclick="switchNotificationTab(this, 'mentions')">Mentions</button>
+            </div>
+
+            <!-- Notifications List -->
+            <div id="notifications-container">
+                <!-- Notifications dynamic templates -->
+            </div>
+        </main>
+
+        <!-- Right Panel (Trending, Suggestions) -->
+        <div id="right-sidebar-container"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/mock-data.js"></script>
+    <script src="js/components.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/animations.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        function markAllNotificationsAsRead() {
+            document.querySelectorAll('.nx-notification-item').forEach(item => {
+                item.classList.remove('unread');
+            });
+            NexusComponents.showToast('All notifications marked as read!', 'success');
+        }
+
+        function switchNotificationTab(tabEl, filterType) {
+            document.querySelectorAll('.nx-tab').forEach(t => t.classList.remove('active'));
+            tabEl.classList.add('active');
+
+            const items = document.querySelectorAll('.nx-notification-item');
+            items.forEach(item => {
+                if (filterType === 'all') {
+                    item.style.display = 'flex';
+                } else if (filterType === 'unread') {
+                    item.style.display = item.classList.contains('unread') ? 'flex' : 'none';
+                } else if (filterType === 'mentions') {
+                    // Check if it's a mention
+                    const isMention = item.querySelector('.nx-notification-icon').classList.contains('mention');
+                    item.style.display = isMention ? 'flex' : 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

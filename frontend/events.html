@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus | Events</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: var(--space-6);
+            padding: var(--space-6);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="nx-app-container">
+        <!-- Sidebar Navigation -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content Area -->
+        <main class="nx-main">
+            <!-- Header -->
+            <header class="nx-main-header" style="justify-content:space-between;">
+                <h1>📅 Events</h1>
+                <button class="nx-btn nx-btn-primary nx-btn-sm" onclick="promptCreateEvent()"><i class="ph ph-plus"></i> Create Event</button>
+            </header>
+
+            <!-- Event Cards Grid -->
+            <div id="events-container" class="events-grid">
+                <!-- Dynamic Event Cards -->
+            </div>
+        </main>
+
+        <!-- Right Panel (Trending, Suggestions) -->
+        <div id="right-sidebar-container"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/mock-data.js"></script>
+    <script src="js/components.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/animations.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        function promptCreateEvent() {
+            const title = prompt("Enter event title:");
+            const date = prompt("Enter event date (e.g. Jul 25, 2026):");
+            const loc = prompt("Enter location (or 'Online'):");
+            
+            if (title && date && loc) {
+                const container = document.getElementById('events-container');
+                const randomId = Math.floor(Math.random() * 100) + 80;
+                if (container) {
+                    container.innerHTML = `
+                        <div class="nx-event-card">
+                            <div class="nx-event-image">
+                                <img src="https://picsum.photos/600/300?random=${randomId}" alt="${title}">
+                            </div>
+                            <div class="nx-event-body">
+                                <div class="nx-event-date">
+                                    <i class="ph ph-calendar"></i>
+                                    <span>${date} · 12:00 PM</span>
+                                </div>
+                                <h3 class="nx-event-title">${title}</h3>
+                                <div class="nx-event-location">
+                                    <i class="ph ph-map-pin"></i>
+                                    <span>${loc}</span>
+                                </div>
+                            </div>
+                            <div class="nx-event-footer">
+                                <span style="font-size:var(--text-xs); color:var(--text-tertiary);">1 attending</span>
+                                <button class="nx-btn nx-btn-secondary nx-btn-sm" onclick="NexusComponents.showToast('You joined this event!', 'success')">Joined</button>
+                            </div>
+                        </div>
+                    ` + container.innerHTML;
+                    NexusComponents.showToast('Event created successfully!', 'success');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

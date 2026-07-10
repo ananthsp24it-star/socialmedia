@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus | 404 Not Found</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Three.js Background -->
+    <div id="three-canvas-container"></div>
+
+    <div class="nx-404-container">
+        <div class="nx-404-code" data-aos="zoom-in">404</div>
+        <h2 style="font-family: var(--font-display); font-size: 28px; font-weight: 700;">Universe Lost</h2>
+        <p class="nx-404-message" data-aos="fade-up" data-aos-delay="200">
+            The coordinate node you are searching for does not exist in the Nexus Space.
+        </p>
+        <div data-aos="fade-up" data-aos-delay="400">
+            <a href="index.html" class="nx-btn nx-btn-primary nx-btn-lg">
+                <i class="ph ph-house"></i> Return to Feed
+            </a>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/theme.js"></script>
+    <script src="js/three-bg.js"></script>
+    <script src="js/animations.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            ThreeBG.init('three-canvas-container');
+        });
+    </script>
+</body>
+</html>

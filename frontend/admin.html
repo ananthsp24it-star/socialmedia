@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus | Admin Dashboard</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: var(--text-sm);
+        }
+        .admin-table th, .admin-table td {
+            padding: var(--space-3) var(--space-4);
+            text-align: left;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .admin-table th {
+            font-weight: 700;
+            background: var(--surface-2);
+        }
+        .admin-section {
+            padding: var(--space-6);
+            margin: var(--space-6);
+            background: var(--bg-elevated);
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--border-subtle);
+        }
+        .admin-section h2 {
+            font-family: var(--font-display);
+            font-size: var(--text-lg);
+            font-weight: 700;
+            margin-bottom: var(--space-4);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="nx-app-container no-right">
+        <!-- Sidebar Navigation -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content Area -->
+        <main class="nx-main" style="border-right:none;">
+            <header class="nx-main-header">
+                <a href="settings.html" class="back-btn"><i class="ph ph-arrow-left"></i></a>
+                <h1>🛡️ Admin Dashboard</h1>
+            </header>
+
+            <!-- Stats Grid -->
+            <div id="admin-stats-grid" class="nx-admin-grid">
+                <!-- Stats card list dynamically rendered by app.js -->
+            </div>
+
+            <!-- Analytics Chart Grid -->
+            <div id="admin-chart-container" style="margin: var(--space-6);"></div>
+
+            <!-- Section 1: User Database Management -->
+            <div class="admin-section">
+                <h2>User Management</h2>
+                <div style="overflow-x:auto;">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Handle</th>
+                                <th>Followers</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-users-table">
+                            <!-- Dynamic user rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Section 2: Post Reports Moderation -->
+            <div class="admin-section" style="margin-bottom:40px;">
+                <h2>Reported Items Queue</h2>
+                <div style="display:flex; flex-direction:column; gap:12px;" id="reports-queue-container">
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:15px; border-radius:var(--radius-lg); background:var(--surface-2);" class="report-row">
+                        <div>
+                            <span class="nx-badge nx-badge-error" style="margin-bottom:5px;">Spam / Harassment</span>
+                            <div style="font-size:var(--text-sm); font-weight:600;">Reported Post by @marcusj</div>
+                            <span style="font-size:11px; color:var(--text-tertiary);">Reported by Sarah Chen · 2h ago</span>
+                        </div>
+                        <div style="display:flex; gap:10px;">
+                            <button class="nx-btn nx-btn-danger nx-btn-sm" onclick="this.closest('.report-row').remove(); NexusComponents.showToast('Post removed!', 'success')">Delete Post</button>
+                            <button class="nx-btn nx-btn-secondary nx-btn-sm" onclick="this.closest('.report-row').remove(); NexusComponents.showToast('Report dismissed', 'info')">Dismiss</button>
+                        </div>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:15px; border-radius:var(--radius-lg); background:var(--surface-2);" class="report-row">
+                        <div>
+                            <span class="nx-badge nx-badge-warning" style="margin-bottom:5px;">Copyright Claim</span>
+                            <div style="font-size:var(--text-sm); font-weight:600;">Reported Reel by @lunamartz</div>
+                            <span style="font-size:11px; color:var(--text-tertiary);">Reported by Warner Media · 4h ago</span>
+                        </div>
+                        <div style="display:flex; gap:10px;">
+                            <button class="nx-btn nx-btn-danger nx-btn-sm" onclick="this.closest('.report-row').remove(); NexusComponents.showToast('Item removed!', 'success')">Delete Item</button>
+                            <button class="nx-btn nx-btn-secondary nx-btn-sm" onclick="this.closest('.report-row').remove(); NexusComponents.showToast('Report dismissed', 'info')">Dismiss</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/mock-data.js"></script>
+    <script src="js/components.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/animations.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Render user rows
+            const tbody = document.getElementById('admin-users-table');
+            if (tbody) {
+                tbody.innerHTML = MockData.users.map(u => `
+                    <tr class="user-row">
+                        <td style="display:flex; align-items:center; gap:10px;">
+                            <img src="${u.avatar}" class="nx-avatar nx-avatar-xs">
+                            <span style="font-weight:600;">${u.name}</span>
+                        </td>
+                        <td>@${u.handle}</td>
+                        <td>${u.followers.toLocaleString()}</td>
+                        <td><span class="nx-badge nx-badge-success">Active</span></td>
+                        <td>
+                            <button class="nx-btn nx-btn-danger nx-btn-sm" onclick="toggleBanUser(this, '${u.handle}')">Ban User</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        });
+
+        function toggleBanUser(btn, handle) {
+            const row = btn.closest('.user-row');
+            const statusBadge = row.querySelector('.nx-badge');
+            if (btn.textContent === 'Ban User') {
+                btn.textContent = 'Unban';
+                btn.className = 'nx-btn nx-btn-primary nx-btn-sm';
+                statusBadge.className = 'nx-badge nx-badge-error';
+                statusBadge.textContent = 'Banned';
+                NexusComponents.showToast(`User @${handle} has been banned.`, 'error');
+            } else {
+                btn.textContent = 'Ban User';
+                btn.className = 'nx-btn nx-btn-danger nx-btn-sm';
+                statusBadge.className = 'nx-badge nx-badge-success';
+                statusBadge.textContent = 'Active';
+                NexusComponents.showToast(`User @${handle} unbanned.`, 'success');
+            }
+        }
+    </script>
+</body>
+</html>

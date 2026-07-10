@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus | Connect, Share, Inspire</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* Custom Styles for Landing Page */
+        .landing-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: var(--space-4) var(--space-8);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: var(--z-fixed);
+            transition: all var(--transition-base);
+        }
+        .landing-header.scrolled {
+            background: var(--surface-glass-strong);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: var(--space-3) var(--space-8);
+        }
+        .landing-logo {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            font-size: var(--text-2xl);
+            font-weight: 800;
+            font-family: var(--font-display);
+        }
+        .landing-logo i {
+            color: var(--accent-secondary);
+            font-size: var(--text-3xl);
+        }
+        .landing-nav {
+            display: flex;
+            gap: var(--space-6);
+            align-items: center;
+        }
+        .landing-nav-link {
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: var(--text-sm);
+            transition: color var(--transition-fast);
+        }
+        .landing-nav-link:hover {
+            color: var(--text-primary);
+        }
+        
+        /* Hero Section */
+        .hero-section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: var(--space-20) var(--space-6);
+            position: relative;
+            z-index: 2;
+        }
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: clamp(var(--text-4xl), 8vw, var(--text-7xl));
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: var(--space-4);
+            max-width: 900px;
+        }
+        .hero-subtitle {
+            font-size: clamp(var(--text-base), 3vw, var(--text-xl));
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin-bottom: var(--space-8);
+        }
+        .hero-cta {
+            display: flex;
+            gap: var(--space-4);
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* Generic Section */
+        .landing-section {
+            padding: var(--space-24) var(--space-6);
+            position: relative;
+            z-index: 2;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .section-title-wrap {
+            text-align: center;
+            margin-bottom: var(--space-16);
+        }
+        .section-tag {
+            text-transform: uppercase;
+            font-size: var(--text-xs);
+            letter-spacing: 2px;
+            color: var(--accent-primary);
+            font-weight: 700;
+            display: block;
+            margin-bottom: var(--space-2);
+        }
+        .section-title {
+            font-family: var(--font-display);
+            font-size: clamp(var(--text-2xl), 5vw, var(--text-4xl));
+            font-weight: 800;
+        }
+
+        /* Features Section */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--space-6);
+        }
+        .feature-card {
+            background: var(--surface-glass);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            padding: var(--space-8);
+            transition: all var(--transition-base);
+        }
+        .feature-icon-box {
+            width: 54px;
+            height: 54px;
+            border-radius: var(--radius-lg);
+            background: rgba(139, 92, 246, 0.1);
+            color: var(--accent-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--text-2xl);
+            margin-bottom: var(--space-6);
+        }
+        .feature-card:nth-child(even) .feature-icon-box {
+            background: rgba(6, 182, 212, 0.1);
+            color: var(--accent-secondary);
+        }
+        .feature-card-title {
+            font-family: var(--font-display);
+            font-size: var(--text-xl);
+            font-weight: 700;
+            margin-bottom: var(--space-3);
+        }
+        .feature-card-desc {
+            color: var(--text-secondary);
+            font-size: var(--text-sm);
+        }
+
+        /* Testimonials Carousel */
+        .testimonials-slider {
+            display: flex;
+            gap: var(--space-6);
+            overflow-x: auto;
+            scrollbar-width: none;
+            padding: var(--space-4) 0;
+        }
+        .testimonials-slider::-webkit-scrollbar { display: none; }
+        .testimonial-card {
+            min-width: 320px;
+            flex: 1;
+            background: var(--surface-glass);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            padding: var(--space-6);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-4);
+        }
+        .testimonial-text {
+            color: var(--text-secondary);
+            font-style: italic;
+            font-size: var(--text-sm);
+        }
+        .testimonial-user {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+        .testimonial-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-full);
+            object-fit: cover;
+        }
+
+        /* FAQ Accordion */
+        .faq-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-4);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .faq-item {
+            border: 1px solid var(--border-subtle);
+            background: var(--surface-glass);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            transition: all var(--transition-base);
+        }
+        .faq-question {
+            padding: var(--space-5) var(--space-6);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .faq-answer {
+            padding: 0 var(--space-6) var(--space-5);
+            color: var(--text-secondary);
+            font-size: var(--text-sm);
+            display: none;
+        }
+        .faq-item.active .faq-answer {
+            display: block;
+        }
+        .faq-item.active {
+            border-color: var(--accent-primary);
+        }
+
+        /* Contact Section */
+        .contact-box {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            background: var(--surface-glass);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-2xl);
+            overflow: hidden;
+            box-shadow: var(--shadow-xl);
+        }
+        .contact-info {
+            padding: var(--space-8);
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(6, 182, 212, 0.1));
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border-right: 1px solid var(--border-subtle);
+        }
+        .contact-info-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-4);
+        }
+        .contact-info-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+        .contact-info-item i {
+            color: var(--accent-primary);
+            font-size: var(--text-xl);
+        }
+        .contact-form {
+            padding: var(--space-8);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-4);
+        }
+
+        /* Download Section */
+        .download-box {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(6, 182, 212, 0.15));
+            border: 1px solid var(--border-accent);
+            border-radius: var(--radius-2xl);
+            padding: var(--space-12) var(--space-8);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--space-4);
+        }
+        
+        /* Footer */
+        .landing-footer {
+            border-top: 1px solid var(--border-subtle);
+            padding: var(--space-12) var(--space-6) var(--space-6);
+            background: var(--bg-secondary);
+            position: relative;
+            z-index: 2;
+        }
+        .footer-grid {
+            max-width: 1200px;
+            margin: 0 auto var(--space-12);
+            display: grid;
+            grid-template-columns: 2fr repeat(3, 1fr);
+            gap: var(--space-8);
+        }
+        .footer-col {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-4);
+        }
+        .footer-col-title {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: var(--text-base);
+        }
+        .footer-links {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2);
+        }
+        .footer-links a {
+            color: var(--text-secondary);
+            font-size: var(--text-sm);
+            transition: color var(--transition-fast);
+        }
+        .footer-links a:hover {
+            color: var(--text-primary);
+        }
+        .social-icons {
+            display: flex;
+            gap: var(--space-3);
+        }
+        .social-icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-full);
+            background: var(--surface-2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            transition: all var(--transition-fast);
+        }
+        .social-icon-btn:hover {
+            background: var(--accent-primary);
+            color: white;
+        }
+        .footer-copyright {
+            text-align: center;
+            font-size: var(--text-xs);
+            color: var(--text-tertiary);
+            padding-top: var(--space-6);
+            border-top: 1px solid var(--border-subtle);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 768px) {
+            .contact-box {
+                grid-template-columns: 1fr;
+            }
+            .contact-info {
+                border-right: none;
+                border-bottom: 1px solid var(--border-subtle);
+            }
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Three.js Interactive Background -->
+    <div id="three-canvas-container"></div>
+
+    <!-- Header Navigation -->
+    <header class="landing-header" id="header">
+        <a href="#" class="landing-logo">
+            <i class="ph-fill ph-planet animate-spin" style="animation-duration: 20s; animation-iteration-count: infinite; animation-timing-function: linear;"></i>
+            <span class="gradient-text">Nexus</span>
+        </a>
+        <nav class="landing-nav hide-mobile">
+            <a href="#about" class="landing-nav-link">About</a>
+            <a href="#features" class="landing-nav-link">Features</a>
+            <a href="#testimonials" class="landing-nav-link">Testimonials</a>
+            <a href="#faq" class="landing-nav-link">FAQ</a>
+            <a href="#contact" class="landing-nav-link">Contact</a>
+            <a href="login.html" class="nx-btn nx-btn-secondary nx-btn-sm">Login</a>
+            <a href="register.html" class="nx-btn nx-btn-primary nx-btn-sm">Get Started</a>
+        </nav>
+        <button class="nx-btn nx-btn-ghost nx-btn-icon show-mobile" onclick="toggleMobileMenu()">
+            <i class="ph ph-list"></i>
+        </button>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <h1 class="hero-title" data-aos="zoom-in">
+            Connecting Minds in the <span class="gradient-text-accent">Nexus Space</span>
+        </h1>
+        <p class="hero-subtitle" data-aos="fade-up" data-aos-delay="200">
+            A premium, high-fidelity social workspace for creators, professionals, and visual thinkers. Experience next-gen interactions.
+        </p>
+        <div class="hero-cta" data-aos="fade-up" data-aos-delay="400">
+            <a href="register.html" class="nx-btn nx-btn-primary nx-btn-lg">Create Free Account</a>
+            <a href="login.html" class="nx-btn nx-btn-secondary nx-btn-lg">Login to Nexus</a>
+            <a href="index.html" class="nx-btn nx-btn-ghost nx-btn-lg">Explore Feed <i class="ph ph-arrow-right"></i></a>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="landing-section" id="about">
+        <div class="section-title-wrap" data-aos="fade-up">
+            <span class="section-tag">About Platform</span>
+            <h2 class="section-title">The Social Universe Reimagined</h2>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--space-12); align-items: center;">
+            <div data-aos="fade-right">
+                <h3 style="font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 700; margin-bottom: var(--space-4);">High-Fidelity Interaction Layers</h3>
+                <p style="color: var(--text-secondary); margin-bottom: var(--space-6); line-height: 1.8;">
+                    Nexus combines the instantaneity of modern microblogs, the depth of professional networks, and the visual aesthetics of immersive galleries into a single unified space. Built with premium parallax dynamics and responsive design frameworks.
+                </p>
+                <div style="display: flex; gap: var(--space-6);">
+                    <div>
+                        <h4 class="gradient-text" style="font-size: var(--text-3xl); font-weight: 800;" data-count="150" data-count-suffix="K+">0</h4>
+                        <span style="font-size: var(--text-xs); color: var(--text-tertiary);">Active Minds</span>
+                    </div>
+                    <div>
+                        <h4 class="gradient-text" style="font-size: var(--text-3xl); font-weight: 800;" data-count="98" data-count-suffix="%">0</h4>
+                        <span style="font-size: var(--text-xs); color: var(--text-tertiary);">Satisfaction Rate</span>
+                    </div>
+                </div>
+            </div>
+            <div data-aos="fade-left" data-tilt="true" data-tilt-glare="true" style="position: relative;">
+                <div style="width: 100%; aspect-ratio: 16/10; border-radius: var(--radius-2xl); overflow: hidden; border: 1px solid var(--border-accent); box-shadow: var(--shadow-glow-primary);">
+                    <img src="https://picsum.photos/800/500?random=100" alt="Platform Screenshot" style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="landing-section" id="features">
+        <div class="section-title-wrap" data-aos="fade-up">
+            <span class="section-tag">Core Features</span>
+            <h2 class="section-title">Everything You Need to Explore</h2>
+        </div>
+        <div class="features-grid" data-stagger="100">
+            <!-- Dynamic inject of features -->
+        </div>
+    </section>
+
+    <!-- Download Section -->
+    <section class="landing-section">
+        <div class="download-box" data-aos="zoom-in">
+            <h2 class="section-title">Nexus is Available on All Devices</h2>
+            <p style="color: var(--text-secondary); max-width: 500px; margin-bottom: var(--space-6);">
+                Take your social circle with you. Download our application for iOS, Android, macOS, and Windows.
+            </p>
+            <div style="display: flex; gap: var(--space-4); flex-wrap: wrap;">
+                <button class="nx-btn nx-btn-secondary"><i class="ph ph-app-store-logo"></i> App Store</button>
+                <button class="nx-btn nx-btn-secondary"><i class="ph ph-google-play-logo"></i> Google Play</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="landing-section" id="testimonials">
+        <div class="section-title-wrap" data-aos="fade-up">
+            <span class="section-tag">Testimonials</span>
+            <h2 class="section-title">What the Community Says</h2>
+        </div>
+        <div class="testimonials-slider" id="testimonials-list">
+            <!-- Dynamic Testimonials -->
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="landing-section" id="faq">
+        <div class="section-title-wrap" data-aos="fade-up">
+            <span class="section-tag">FAQ</span>
+            <h2 class="section-title">Frequently Asked Questions</h2>
+        </div>
+        <div class="faq-list" id="faq-container">
+            <!-- Dynamic FAQ items -->
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="landing-section" id="contact">
+        <div class="section-title-wrap" data-aos="fade-up">
+            <span class="section-tag">Contact</span>
+            <h2 class="section-title">Get in Touch with Us</h2>
+        </div>
+        <div class="contact-box" data-aos="fade-up">
+            <div class="contact-info">
+                <div>
+                    <h3 style="font-family: var(--font-display); font-size: var(--text-xl); font-weight: 700; margin-bottom: var(--space-4);">Nexus HQ</h3>
+                    <p style="color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.6; margin-bottom: var(--space-6);">
+                        Feel free to drop a message. Our relations team will respond within 24 hours.
+                    </p>
+                </div>
+                <div class="contact-info-list">
+                    <div class="contact-info-item">
+                        <i class="ph ph-envelope"></i>
+                        <span style="font-size: var(--text-sm);">support@nexus.space</span>
+                    </div>
+                    <div class="contact-info-item">
+                        <i class="ph ph-phone"></i>
+                        <span style="font-size: var(--text-sm);">+1 (555) 019-2834</span>
+                    </div>
+                    <div class="contact-info-item">
+                        <i class="ph ph-map-pin"></i>
+                        <span style="font-size: var(--text-sm);">100 Galaxy Way, San Francisco</span>
+                    </div>
+                </div>
+            </div>
+            <form class="contact-form" onsubmit="event.preventDefault(); alert('Message sent!');">
+                <div class="nx-float-group">
+                    <input type="text" class="nx-input" id="name" placeholder=" " required>
+                    <label class="nx-float-label" for="name">Your Name</label>
+                </div>
+                <div class="nx-float-group">
+                    <input type="email" class="nx-input" id="email" placeholder=" " required>
+                    <label class="nx-float-label" for="email">Email Address</label>
+                </div>
+                <div class="nx-float-group">
+                    <textarea class="nx-input" id="message" rows="4" placeholder=" " required style="background: var(--surface-2); border: 1px solid var(--border-default); resize: none;"></textarea>
+                    <label class="nx-float-label" for="message">How can we help?</label>
+                </div>
+                <button type="submit" class="nx-btn nx-btn-primary" style="align-self: flex-start; padding: var(--space-3) var(--space-8);">Send Message</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="landing-footer">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <div class="landing-logo">
+                    <i class="ph-fill ph-planet"></i>
+                    <span class="gradient-text">Nexus</span>
+                </div>
+                <p style="color: var(--text-secondary); font-size: var(--text-sm);">
+                    The premium workspace for creative, digital connections. Join our decentralized network today.
+                </p>
+                <div class="social-icons">
+                    <a href="#" class="social-icon-btn"><i class="ph ph-twitter-logo"></i></a>
+                    <a href="#" class="social-icon-btn"><i class="ph ph-instagram-logo"></i></a>
+                    <a href="#" class="social-icon-btn"><i class="ph ph-linkedin-logo"></i></a>
+                    <a href="#" class="social-icon-btn"><i class="ph ph-github-logo"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4 class="footer-col-title">Platform</h4>
+                <div class="footer-links">
+                    <a href="index.html">Feed</a>
+                    <a href="explore.html">Explore</a>
+                    <a href="reels.html">Reels</a>
+                    <a href="marketplace.html">Marketplace</a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4 class="footer-col-title">Company</h4>
+                <div class="footer-links">
+                    <a href="#">About Us</a>
+                    <a href="#">Careers</a>
+                    <a href="#">Security</a>
+                    <a href="#">Help Center</a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4 class="footer-col-title">Legal</h4>
+                <div class="footer-links">
+                    <a href="#">Terms of Service</a>
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Cookie settings</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-copyright">
+            <p>Designed and crafted for high-performance mini portfolio representation. &copy; 2026 Nexus Space. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/mock-data.js"></script>
+    <script src="js/components.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/three-bg.js"></script>
+    <script src="js/animations.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Init Three.js Particle System
+            ThreeBG.init('three-canvas-container');
+
+            // Scroll header effect
+            window.addEventListener('scroll', () => {
+                const header = document.getElementById('header');
+                if (window.scrollY > 50) {
+                    header.classList.add('scrolled');
+                } else {
+                    header.classList.remove('scrolled');
+                }
+            });
+
+            // Populate Features
+            const featuresGrid = document.querySelector('.features-grid');
+            if (featuresGrid) {
+                featuresGrid.innerHTML = MockData.features.map(f => `
+                    <div class="feature-card glass-card glass-card-hover" data-aos="fade-up">
+                        <div class="feature-icon-box">
+                            <i class="ph-bold ${f.icon}"></i>
+                        </div>
+                        <h3 class="feature-card-title">${f.title}</h3>
+                        <p class="feature-card-desc">${f.description}</p>
+                    </div>
+                `).join('');
+            }
+
+            // Populate Testimonials
+            const testimonialsList = document.getElementById('testimonials-list');
+            if (testimonialsList) {
+                testimonialsList.innerHTML = MockData.testimonials.map(t => `
+                    <div class="testimonial-card">
+                        <p class="testimonial-text">"${t.text}"</p>
+                        <div class="testimonial-user">
+                            <img src="${t.avatar}" class="testimonial-avatar" alt="${t.name}">
+                            <div>
+                                <h4 style="font-size: var(--text-sm); font-weight: 600;">${t.name}</h4>
+                                <span style="font-size: var(--text-xs); color: var(--text-tertiary);">${t.role}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Populate FAQ Accordion
+            const faqContainer = document.getElementById('faq-container');
+            if (faqContainer) {
+                faqContainer.innerHTML = MockData.faqs.map((faq, i) => `
+                    <div class="faq-item" data-aos="fade-up">
+                        <div class="faq-question" onclick="toggleFaq(this)">
+                            <span>${faq.q}</span>
+                            <i class="ph ph-caret-down"></i>
+                        </div>
+                        <div class="faq-answer">${faq.a}</div>
+                    </div>
+                `).join('');
+            }
+        });
+
+        // FAQ Toggle function
+        function toggleFaq(el) {
+            const item = el.parentElement;
+            const caret = el.querySelector('i');
+            const isActive = item.classList.contains('active');
+            
+            // Close all
+            document.querySelectorAll('.faq-item').forEach(x => {
+                x.classList.remove('active');
+                const c = x.querySelector('.faq-question i');
+                if (c) c.className = 'ph ph-caret-down';
+            });
+
+            if (!isActive) {
+                item.classList.add('active');
+                caret.className = 'ph ph-caret-up';
+            }
+        }
+
+        function toggleMobileMenu() {
+            const nav = document.querySelector('.landing-nav');
+            nav.classList.toggle('hide-mobile');
+            nav.style.cssText = nav.classList.contains('hide-mobile') ? '' : `
+                display: flex;
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: var(--bg-secondary);
+                padding: var(--space-6);
+                border-bottom: 1px solid var(--border-subtle);
+                gap: var(--space-4);
+            `;
+        }
+    </script>
+</body>
+</html>
